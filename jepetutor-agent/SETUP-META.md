@@ -1,4 +1,6 @@
-# Panduan connect Claude ke Threads & Facebook (@jepetutor)
+# Panduan connect Claude ke Threads & Facebook (@jepetutor & @jepe.14)
+
+**Dua akun:** ulangi Bagian A–D untuk @jepetutor dan @jepe.14. Satu app Meta cukup: tambahkan kedua akun sebagai Threads Tester, generate token masing-masing, dan ambil Page token untuk tiap Page. Karena tiap token terikat ke satu akun, Claude akan menyimpan token tiap akun di environment cloud terpisah ("jepetutor" dan "jepe14"); kamu tinggal menyetujui pembuatan environment-nya saat connect.
 
 Total waktu sekitar 30–45 menit. Kerjakan di laptop/PC (Meta for Developers kurang nyaman di HP).
 Token **tidak pernah** ditempel di chat. Di langkah terakhir Claude membuka form aman, dan nilai token tidak terlihat oleh Claude.
@@ -42,7 +44,7 @@ Token **tidak pernah** ditempel di chat. Di langkah terakhir Claude membuka form
 
 ## Bagian E. Serahkan ke Claude (form aman)
 
-Bilang di chat: **"connect threads jepetutor"**. Claude akan:
+Bilang di chat: **"connect threads jepetutor"** atau **"connect threads jepe.14"**. Claude akan:
 
 1. Membuka form aman untuk host `graph.threads.net` → tempel token Threads di form (bukan di chat).
 2. Membuka form aman untuk host `graph.facebook.com` → tempel Page token.

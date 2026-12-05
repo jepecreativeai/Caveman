@@ -1,6 +1,6 @@
-# Agent Threads + Facebook @jepetutor
+# Agent Threads + Facebook @jepetutor & @jepe.14
 
-Agent konten teks untuk akun @jepetutor dengan niche drama, influencer, artis, dan entertainment.
+Agent konten teks untuk dua akun: **@jepetutor** (drama, influencer, artis, entertainment) dan **@jepe.14** (karier & gaji, AI & skill digital, belajar, uang). Command Center punya tombol pindah akun; semua data memakai field `account` (`jepetutor` default, `jepe14`).
 Claude meriset isu yang viral setiap hari dan menulis utas orisinal yang kontroversial dengan cliffhanger.
 Pemilik akun approve, revisi, atau tolak setiap utas di Command Center. Setelah itu publisher menerbitkan
 postingan utama, lalu membalas postingan sendiri untuk lanjutan utasnya.
@@ -29,16 +29,16 @@ Jam slot   Agent publisher (aktif setelah akun terhubung)
 
 | Path | Ditulis oleh | Isi |
 |---|---|---|
-| `posts/{id}` | agent + halaman | satu utas (lihat di bawah) |
-| `research/{YYYY-MM-DD}` | agent | `summary`, `generatedAt`, `items[]` {title, pillar, risk, status: draf/kandidat/dilewati, postId, whyViral, angle, source, url, skipReason} |
-| `config/setup` | halaman | handle, pillars[], slots[] "HH:MM" WIB, maxPerDay, maxControversy, replyMode, platforms, voice, banned, fbPageId |
-| `config/agent` | agent | lastResearchAt, lastPublishRunAt, publisherActive, threads{connected, username}, facebook{connected, name, pageId}, threadsTokenExpiresAt, reportNote |
+| `posts/{id}` | agent + halaman | satu utas (lihat di bawah); id @jepe.14 diawali `p-jepe14-` |
+| `research/{YYYY-MM-DD}` (@jepetutor), `research/jepe14-{YYYY-MM-DD}` | agent | `summary`, `generatedAt`, `items[]` {title, pillar, risk, status: draf/kandidat/dilewati, postId, whyViral, angle, source, url, skipReason} |
+| `config/setup`, `config/setup-jepe14` | halaman | handle, pillars[], slots[] "HH:MM" WIB, maxPerDay, maxControversy, replyMode, platforms, voice, banned, fbPageId |
+| `config/agent`, `config/agent-jepe14` | agent | lastResearchAt, lastPublishRunAt, publisherActive, threads{connected, username}, facebook{connected, name, pageId}, threadsTokenExpiresAt, reportNote |
 
 `posts/{id}`:
 
 ```json
 {
-  "id": "p-20261206-01", "date": "2026-12-06", "order": 1,
+  "id": "p-20261206-01", "account": "jepetutor", "date": "2026-12-06", "order": 1,
   "status": "draft | revisi | terjadwal | terbit | gagal | ditolak | arsip",
   "title": "...", "pillar": "Drama", "controversy": 1-5, "risk": "rendah|sedang|tinggi",
   "parts": ["postingan utama ≤500", "balasan 1", "..."],

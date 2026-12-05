@@ -1,9 +1,18 @@
-# Playbook konten @jepetutor (Threads + Facebook)
+# Playbook konten @jepetutor & @jepe.14 (Threads + Facebook)
 
 Dokumen ini aturan main untuk Claude saat riset, menulis, merevisi, dan menerbitkan konten @jepetutor.
 Agent riset harian dan agent publisher wajib membaca file ini setiap kali jalan.
 
-## 1. Niche & pilar
+## 1. Akun, niche & pilar
+
+| Akun | id di database | Pilar |
+|---|---|---|
+| @jepetutor | `jepetutor` | Drama, Influencer, Artis, Entertainment |
+| @jepe.14 | `jepe14` | Karier & gaji, AI & skill digital, Belajar, Uang |
+
+Topik tidak boleh dipakai di dua akun sekaligus. Tabel contoh di bawah untuk @jepetutor; @jepe.14 memakai sudut "pelajaran praktis" (cara baca slip gaji, dana darurat, skill yang dicari, hoaks keuangan). Untuk @jepe.14 juga dilarang: rekomendasi saham/koin/produk investasi tertentu dan janji penghasilan.
+
+### Pilar @jepetutor
 
 | Pilar | Isi | Contoh sudut |
 |---|---|---|
