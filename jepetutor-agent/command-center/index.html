@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command Center @jepetutor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruang kontrol acara gosip: cepat, tegas, tiap tombol berarti keputusan.
+   IDEA: rundown siaran: tiap utas adalah segmen yang harus di-ACC sebelum on air.
+   PICTURE: antrean utas berbentuk pratinjau Threads asli, garis sambung antar balasan.
+   COLOUR and TYPE: putih/ink, magenta tabloid sebagai aksen tunggal; Big Shoulders untuk judul, Inter untuk isi.
+   LAYOUT: header + 9 tombol menu yang membungkus, satu kolom kerja maks 1080px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141015);--ink:light-dark(#17121a,#f5edf1);--mute:light-dark(#6b6070,#b3a6b0);--line:light-dark(#e9e1e6,#2e2530);--card:light-dark(#ffffff,#1c161d);--soft:light-dark(#fdeef4,#2a1621);--acc:light-dark(#c8175d,#ff5c98);--accInk:#fff;--head:light-dark(#c8175d,#8e1043);--ok:light-dark(#137a4b,#5fd39a);--warn:light-dark(#a35a00,#ffb15c);--bad:light-dark(#b3261e,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
+h1{font:800 clamp(32px,5vw,48px)/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.01em}
+h2{font:800 30px/1.05 "Big Shoulders Display",Impact,sans-serif}
+h3{font-size:17px;font-weight:700}
+a{color:var(--acc)}
+.top{background:var(--head);color:var(--accInk);padding:22px max(4vw,16px) 0}
+.top .row{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+.top p{margin:4px 0 0;opacity:.92;font-size:14px}
+.conn{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600;white-space:nowrap}
+.top .pill{background:rgba(255,255,255,.16)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.5}.dot.on{opacity:1;background:#7dffb6}
+nav{max-width:1080px;margin:16px auto 0;display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:10px 10px 0 0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:flex;gap:7px;align-items:center}
+nav button[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav .n{font-size:12px;background:rgba(0,0,0,.22);border-radius:999px;padding:1px 7px}
+nav button[aria-current=page] .n{background:var(--soft);color:var(--acc)}
+main{max-width:1080px;margin:0 auto;padding:26px max(4vw,16px) 64px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 16px;align-items:end;margin-bottom:18px}
+.head p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.btn.g{background:transparent}
+.btn.s{min-height:36px;font-size:14px;padding:0 12px}
+.btn:disabled{opacity:.5;cursor:progress}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.list{display:grid;gap:18px}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:10px}
+.chip{background:var(--soft);color:var(--acc);font-weight:700}
+.lv{display:inline-flex;gap:3px;align-items:center}.lv i{width:9px;height:9px;border-radius:2px;background:var(--line)}.lv i.f{background:var(--acc)}
+.risk-tinggi{color:var(--bad)}.risk-sedang{color:var(--warn)}.risk-rendah{color:var(--ok)}
+.thread{margin:12px 0 4px}
+.post{display:grid;grid-template-columns:38px 1fr;gap:0 12px;position:relative;padding-bottom:14px}
+.post:not(:last-child)::before{content:"";position:absolute;left:18px;top:42px;bottom:2px;width:2px;background:var(--line)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:800 18px "Big Shoulders Display",sans-serif}
+.who{font-size:14px;font-weight:700}.who span{color:var(--mute);font-weight:400;margin-left:6px}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.cc{font-size:12px;color:var(--mute)}.cc.over{color:var(--bad);font-weight:700}
+.src{font-size:14px;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;display:grid;gap:4px}
+details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center}
+details ul{margin:4px 0 0;padding-left:20px;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.acts .sp{flex:1}
+label.tg{display:inline-flex;gap:6px;align-items:center;font-size:14px;min-height:36px;cursor:pointer}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+textarea{width:100%;min-height:96px;resize:vertical;line-height:1.5}
+.ed{display:grid;gap:10px;margin-top:10px}
+.ed label{font-size:13px;font-weight:600;color:var(--mute);display:flex;justify-content:space-between}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:36px 20px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.sched{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.when{font:800 26px/1 "Big Shoulders Display",sans-serif;white-space:nowrap}.when small{display:block;font:500 13px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.err{color:var(--bad);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:14px}.kpi b{display:block;font:800 clamp(28px,4vw,38px)/1 "Big Shoulders Display",sans-serif}.kpi span{font-size:13px;color:var(--mute)}
+.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:86px 1fr 64px;gap:10px;align-items:center;font-size:13px}.bar .t{height:16px;border-radius:4px;background:var(--acc)}.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dh{font-size:12px;font-weight:700;color:var(--mute);text-align:center;padding:4px 0}
+.cal button{min-height:84px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-align:left;padding:6px;cursor:pointer;font:500 13px Inter,sans-serif;display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.cal button.o{opacity:.4}.cal button.td{border-color:var(--acc);border-width:2px}.cal button.sel{background:var(--soft)}
+.ev{font-size:11px;border-radius:5px;padding:1px 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:var(--soft);color:var(--acc);font-weight:600}.ev.pub{background:var(--ink);color:var(--bg)}
+.rank{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.rank .no{font:800 34px/1 "Big Shoulders Display",sans-serif;color:var(--acc)}
+.rank.skip .no{color:var(--mute)}
+.form{display:grid;gap:14px;max-width:640px}.form label{display:grid;gap:5px;font-weight:600;font-size:14px}.form small{color:var(--mute);font-weight:400}
+.steps{margin:8px 0 0;padding-left:20px;font-size:14px;display:grid;gap:4px}
+code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:14px;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;font-size:14px;display:flex;gap:12px;align-items:center;max-width:min(92vw,520px);box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:9}
+.toast[hidden]{display:none}.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:32px}
+.banner{border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:14px;border:1px solid var(--warn);color:var(--warn)}
+@media(prefers-reduced-motion:no-preference){.card,.sched,.rank{animation:in .25s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+@media(max-width:600px){nav button{padding:0 10px;font-size:13px}.sched{grid-template-columns:1fr}.cal button{min-height:56px}.ev{display:none}.cal button .c{display:block;font-size:11px;color:var(--acc);font-weight:700}.bar{grid-template-columns:64px 1fr 52px}table{font-size:13px}}
+@media(min-width:601px){.cal button .c{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div>
+      <h1>Command Center @jepetutor</h1>
+      <p>Threads + Facebook · drama, influencer, artis, entertainment</p>
+    </div>
+    <div class="conn" id="conn"><span class="pill"><span class="dot"></span>Threads: belum terhubung</span><span class="pill"><span class="dot"></span>Facebook: belum terhubung</span></div>
+  </div>
+  <nav id="nav" aria-label="Menu"></nav>
+</header>
+<main id="main"><div class="empty"><b>Memuat data…</b>Menghubungkan ke database Command Center.</div></main>
+<div id="toast" class="toast" hidden></div>
+<script>
+{
+const TABS=[
+ {id:'approve',l:'Approve',st:['draft']},
+ {id:'revisi',l:'Revisi',st:['revisi']},
+ {id:'terjadwal',l:'Terjadwal',st:['terjadwal','gagal']},
+ {id:'terbit',l:'Terbit',st:['terbit']},
+ {id:'arsip',l:'Arsip',st:['ditolak','arsip']},
+ {id:'kalender',l:'Kalender'},
+ {id:'riset',l:'Riset Hari Ini'},
+ {id:'laporan',l:'Laporan'},
+ {id:'setup',l:'Setup'}];
+const DEF={handle:'@jepetutor',pillars:['Drama','Influencer','Artis','Entertainment'],slots:['07:30','12:15','19:30','21:30'],maxPerDay:4,replyMode:'langsung',platforms:{threads:true,facebook:true},maxControversy:4,voice:'aku/kamu, santai, tegas beropini, kalimat pendek',banned:'',fbPageId:''};
+const S={posts:[],research:[],setup:null,agent:null,tab:'approve',db:null,sample:null,ready:false,slow:false,cal:null,calSel:null,resDate:null,busy:new Set(),confirmDel:null,drafts:{},notes:{},dirty:false};
+const cfg=()=>Object.assign({},DEF,S.setup||{});
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:null;
+const num=n=>Number(n)||0;
+const nf=new Intl.NumberFormat('id-ID');
+const fWhen=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'short',day:'numeric',month:'short'});
+const fTime=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hour12:false});
+const fFull=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const wibDate=(d=new Date())=>new Date(d.getTime()+7*36e5).toISOString().slice(0,10);
+const wibLocal=iso=>{const d=new Date(iso);return isNaN(d)?'':new Date(d.getTime()+7*36e5).toISOString().slice(0,16)};
+const isoFromLocal=v=>v?v+':00+07:00':null;
+const when=iso=>{const d=new Date(iso);return isNaN(d)?'-':fWhen.format(d)+' · '+fTime.format(d).replace('.',':')+' WIB'};
+const by=st=>S.posts.filter(p=>st.includes(p.status));
+const find=id=>S.posts.find(p=>p.id===id);
+const mt=(p,k)=>num(p.metrics?.threads?.[k])+num(p.metrics?.facebook?.[k]);
+
+function toast(msg,undo){const t=$('#toast');t.innerHTML='<span></span>'+(undo?'<button type="button">Urungkan</button>':'');t.firstChild.textContent=msg;t.hidden=false;if(undo)t.querySelector('button').onclick=()=>{t.hidden=true;undo()};clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,undo?7000:4000)}
+
+async function up(id,data,action){
+  if(!S.db){toast('Database tidak tersedia di tampilan ini.');return false}
+  if(S.busy.has(id))return false;S.busy.add(id);
+  const p=find(id)||{};const hist=(p.history||[]).concat([{at:new Date().toISOString(),by:'kamu',action}]).slice(-40);
+  try{await S.db.doc('posts/'+id).update(Object.assign({},data,{history:hist,updatedAt:new Date().toISOString()}));return true}
+  catch(e){toast('Gagal menyimpan: '+(e&&e.message||e));return false}
+  finally{S.busy.delete(id)}
+}
+
+function nextSlot(skipId){
+  const c=cfg(),now=Date.now()+10*6e4;
+  const taken=S.posts.filter(p=>p.id!==skipId&&['terjadwal','terbit'].includes(p.status)&&p.scheduledAt).map(p=>p.scheduledAt.slice(0,16));
+  for(let d=0;d<21;d++){
+    const day=wibDate(new Date(Date.now()+d*864e5));
+    const onDay=taken.filter(t=>t.startsWith(day)).length;
+    if(onDay>=c.maxPerDay)continue;
+    for(const s of [...c.slots].sort()){
+      const iso=day+'T'+s+':00+07:00';
+      if(new Date(iso).getTime()>now&&!taken.includes(iso.slice(0,16)))return iso;
+    }
+  }
+  return null;
+}
+
+const lv=n=>'<span class="lv" title="Level kontroversi '+num(n)+' dari 5">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=n?'f':'')+'"></i>').join('')+'</span>';
+function metaRow(p){return '<div class="meta"><span class="pill chip">'+esc(p.pillar||'Umum')+'</span><span>Kontroversi '+lv(num(p.controversy))+'</span><span class="risk-'+esc(p.risk||'rendah')+'">Risiko '+esc(p.risk||'rendah')+'</span><span>'+esc((p.parts||[]).length)+' bagian</span>'+(p.version>1?'<span>Revisi ke-'+esc(p.version-1)+'</span>':'')+'</div>'}
+function threadHtml(parts){const h=cfg().handle;return '<div class="thread">'+(parts||[]).map((t,i)=>{const n=String(t).length;return '<div class="post"><div class="av" aria-hidden="true">J</div><div><div class="who">'+esc(h)+'<span>'+(i?'balasan '+i:'postingan utama')+'</span></div><div class="txt">'+esc(t)+'</div><div class="cc'+(n>500?' over':'')+'">'+n+'/500</div></div></div>'}).join('')+'</div>'}
+function srcHtml(p){const s=p.source||{};const u=okUrl(s.url);return '<div class="src">'+(p.whyViral?'<div><b>Kenapa viral:</b> '+esc(p.whyViral)+'</div>':'')+'<div><b>Sumber:</b> '+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(s.label||u)+'</a>':esc(s.label||'-'))+'</div>'+((p.factNotes||[]).length?'<details><summary>Catatan cek fakta ('+p.factNotes.length+')</summary><ul>'+p.factNotes.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul></details>':'')+'</div>'}
+function platHtml(p){const pl=p.platforms||cfg().platforms;return '<label class="tg"><input type="checkbox" data-act="plat" data-id="'+esc(p.id)+'" data-k="threads"'+(pl.threads?' checked':'')+'> Threads</label><label class="tg"><input type="checkbox" data-act="plat" data-id="'+esc(p.id)+'" data-k="facebook"'+(pl.facebook?' checked':'')+'> Facebook</label><select data-act="mode" data-id="'+esc(p.id)+'" aria-label="Mode lanjutan"><option value="langsung"'+(p.replyMode!=='tunda'?' selected':'')+'>Lanjutan langsung</option><option value="tunda"'+(p.replyMode==='tunda'?' selected':'')+'>Lanjutan ditunda 1 slot</option></select>'}
+const empty=(t,s)=>'<div class="empty"><b>'+esc(t)+'</b>'+esc(s)+'</div>';
+const head=(t,s,right)=>'<div class="head"><div><h2>'+t+'</h2>'+(s?'<p>'+s+'</p>':'')+'</div>'+(right||'')+'</div>';
+
+const V={};
+V.approve=()=>{const L=by(['draft']).sort((a,b)=>(a.order??99)-(b.order??99));
+  return head('Antrean approve',L.length?'Claude sudah menulis '+L.length+' utas. Approve menjadwalkannya ke slot kosong berikutnya; tidak ada yang terbit tanpa approve-mu.':'',L.length>1?'<button class="btn p" data-act="approveAll">Approve semua ('+L.length+')</button>':'')+
+  (L.length?'<div class="list">'+L.map(p=>'<article class="card">'+metaRow(p)+'<h3>'+esc(p.title)+'</h3>'+threadHtml(p.parts)+srcHtml(p)+'<div class="acts">'+platHtml(p)+'<span class="sp"></span><button class="btn g" data-act="reject" data-id="'+esc(p.id)+'">Tolak</button><button class="btn" data-act="toRev" data-id="'+esc(p.id)+'">Revisi</button><button class="btn p" data-act="approve" data-id="'+esc(p.id)+'">Approve</button></div></article>').join('')+'</div>':empty('Antrean kosong','Draf baru masuk otomatis setiap pagi setelah riset harian. Kamu juga bisa membuat draf dari tab Riset Hari Ini.'))};
+
+V.revisi=()=>{const L=by(['revisi']);
+  return head('Ruang revisi',S.sample?'Tulis arahanmu, lalu biarkan Claude menulis ulang. Kamu juga bisa mengedit tiap bagian langsung.':'Tulis arahan revisi lalu simpan: agent akan merevisi di putaran berikutnya. Kamu juga bisa mengedit langsung.')+
+  (L.length?'<div class="list">'+L.map(p=>{const d=S.drafts[p.id]||p.parts||[];return '<article class="card">'+metaRow(p)+'<h3>'+esc(p.title)+'</h3><div class="ed"><label for="n-'+esc(p.id)+'">Arahan revisi</label><textarea id="n-'+esc(p.id)+'" data-note="'+esc(p.id)+'" placeholder="Contoh: hook-nya kurang nendang, bikin lebih pedas; bagian 3 terlalu panjang; tambah voting di akhir">'+esc(S.notes[p.id]??p.revisionNote??'')+'</textarea>'+d.map((t,i)=>'<label for="t-'+esc(p.id)+'-'+i+'"><span>'+(i?'Balasan '+i:'Postingan utama')+'</span><span class="cc'+(String(t).length>500?' over':'')+'">'+String(t).length+'/500</span></label><textarea id="t-'+esc(p.id)+'-'+i+'" data-part="'+esc(p.id)+'" data-i="'+i+'">'+esc(t)+'</textarea>').join('')+'</div>'+srcHtml(p)+'<div class="acts">'+(S.sample?'<button class="btn" data-act="aiRev" data-id="'+esc(p.id)+'">Revisi dengan Claude</button>':'<button class="btn" data-act="saveNote" data-id="'+esc(p.id)+'">Simpan arahan untuk agent</button>')+'<span class="sp"></span><button class="btn g" data-act="reject" data-id="'+esc(p.id)+'">Tolak</button><button class="btn" data-act="saveRev" data-id="'+esc(p.id)+'">Simpan ke antrean</button><button class="btn p" data-act="saveApprove" data-id="'+esc(p.id)+'">Simpan & approve</button></div></article>'}).join('')+'</div>':empty('Tidak ada yang sedang direvisi','Tekan Revisi di antrean Approve untuk mengirim utas ke sini.'))};
+
+V.terjadwal=()=>{const L=by(['terjadwal','gagal']).sort((a,b)=>String(a.scheduledAt).localeCompare(String(b.scheduledAt)));const ag=S.agent||{};
+  return head('Terjadwal',ag.publisherActive?'Publisher jalan di jam slot ('+esc(cfg().slots.join(', '))+' WIB) dan menerbitkan yang sudah waktunya.':'Publisher belum aktif: utas di sini akan terbit setelah Threads/Facebook terhubung (lihat Setup).')+
+  (L.length?L.map(p=>'<div class="sched"><div class="when">'+esc(fTime.format(new Date(p.scheduledAt)).replace('.',':'))+'<small>'+esc(fWhen.format(new Date(p.scheduledAt)))+'</small></div><div>'+metaRow(p)+'<h3>'+esc(p.title)+'</h3><p class="txt" style="margin:6px 0 0;color:var(--mute)">'+esc(String((p.parts||[])[0]||'').slice(0,160))+'…</p>'+(p.status==='gagal'?'<p class="err">Gagal terbit: '+esc(p.error||'tanpa keterangan')+'</p>':'')+'<div class="acts"><label class="tg">Ubah jadwal <input type="datetime-local" data-act="resched" data-id="'+esc(p.id)+'" value="'+esc(wibLocal(p.scheduledAt))+'"></label>'+platHtml(p)+'</div></div><div class="acts" style="margin:0;flex-direction:column;align-items:stretch">'+(p.status==='gagal'?'<button class="btn p s" data-act="retry" data-id="'+esc(p.id)+'">Coba lagi</button>':'')+'<button class="btn s" data-act="unsched" data-id="'+esc(p.id)+'">Batal jadwal</button></div></div>').join(''):empty('Belum ada jadwal','Utas yang kamu approve muncul di sini lengkap dengan jam terbitnya.'))};
+
+V.terbit=()=>{const L=by(['terbit']).sort((a,b)=>String(b.publishedAt).localeCompare(String(a.publishedAt)));
+  return head('Sudah terbit','Angka diperbarui agent setiap putaran publisher.')+(L.length?'<div class="list">'+L.map(p=>{const tl=okUrl(p.threads?.permalink),fl=okUrl(p.facebook?.permalink);return '<article class="card">'+metaRow(p)+'<h3>'+esc(p.title)+'</h3><p class="meta" style="margin:6px 0">Terbit '+esc(when(p.publishedAt))+(p.threads?.pending?' · '+esc(p.threads.pending)+' balasan menunggu':'')+'</p><div class="kpis" style="margin:10px 0">'+[['Views','views'],['Like','likes'],['Balasan','replies'],['Repost','reposts'],['Share','shares']].map(([l,k])=>'<div class="kpi"><b>'+nf.format(mt(p,k))+'</b><span>'+l+'</span></div>').join('')+'</div><div class="acts">'+(tl?'<a class="btn s" style="display:inline-flex;align-items:center;text-decoration:none" href="'+esc(tl)+'" target="_blank" rel="noopener">Buka di Threads</a>':'')+(fl?'<a class="btn s" style="display:inline-flex;align-items:center;text-decoration:none" href="'+esc(fl)+'" target="_blank" rel="noopener">Buka di Facebook</a>':'')+'<span class="sp"></span><button class="btn g s" data-act="archive" data-id="'+esc(p.id)+'">Arsipkan</button></div></article>'}).join('')+'</div>':empty('Belum ada yang terbit','Setelah akun terhubung dan jadwal jalan, utas yang terbit tampil di sini beserta views dan balasannya.'))};
+
+V.arsip=()=>{const L=by(['ditolak','arsip']).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  return head('Arsip','Utas yang ditolak atau diarsipkan. Pulihkan kalau berubah pikiran.')+(L.length?'<div class="list">'+L.map(p=>'<article class="card">'+metaRow(p)+'<h3>'+esc(p.title)+'</h3><p class="meta" style="margin:6px 0">'+(p.status==='ditolak'?'Ditolak':'Diarsipkan')+' · '+esc(when(p.updatedAt))+(p.rejectReason?' · '+esc(p.rejectReason):'')+'</p><details><summary>Lihat utas</summary>'+threadHtml(p.parts)+'</details><div class="acts"><span class="sp"></span><button class="btn g s" data-act="del" data-id="'+esc(p.id)+'">'+(S.confirmDel===p.id?'Yakin hapus permanen?':'Hapus')+'</button><button class="btn s" data-act="restore" data-id="'+esc(p.id)+'">Kembalikan ke antrean</button></div></article>').join('')+'</div>':empty('Arsip kosong','Utas yang kamu tolak akan disimpan di sini.'))};
+
+V.kalender=()=>{const today=wibDate();S.cal=S.cal||today.slice(0,7);const [y,m]=S.cal.split('-').map(Number);
+  const first=new Date(Date.UTC(y,m-1,1)),start=(first.getUTCDay()+6)%7,days=new Date(Date.UTC(y,m,0)).getUTCDate();
+  const ev={};S.posts.filter(p=>['terjadwal','terbit','gagal'].includes(p.status)).forEach(p=>{const iso=p.status==='terbit'&&p.publishedAt?p.publishedAt:p.scheduledAt;if(!iso)return;const k=wibDate(new Date(iso));(ev[k]=ev[k]||[]).push(Object.assign({_t:iso},p))});
+  const cells=[];for(let i=0;i<42;i++){const d=new Date(Date.UTC(y,m-1,1+i-start)),k=d.toISOString().slice(0,10),e=(ev[k]||[]).sort((a,b)=>a._t.localeCompare(b._t));
+    if(i>=35&&d.getUTCMonth()!==m-1&&i%7===0)break;
+    cells.push('<button data-act="calDay" data-d="'+k+'" class="'+(d.getUTCMonth()!==m-1?'o ':'')+(k===today?'td ':'')+(k===S.calSel?'sel':'')+'" aria-label="'+k+', '+e.length+' utas"><b>'+d.getUTCDate()+'</b>'+e.slice(0,3).map(x=>'<span class="ev'+(x.status==='terbit'?' pub':'')+'">'+esc(fTime.format(new Date(x._t)).replace('.',':'))+' '+esc(x.title)+'</span>').join('')+(e.length?'<span class="c">'+e.length+' utas</span>':'')+(e.length>3?'<span class="ev">+'+(e.length-3)+' lagi</span>':'')+'</button>')}
+  const mName=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);
+  const sel=S.calSel&&(ev[S.calSel]||[]).sort((a,b)=>a._t.localeCompare(b._t));
+  return head('Kalender konten','Merah muda = terjadwal, gelap = sudah terbit.','<div class="acts" style="margin:0"><button class="btn s" data-act="calPrev" aria-label="Bulan sebelumnya">←</button><b style="min-width:150px;text-align:center">'+esc(mName)+'</b><button class="btn s" data-act="calNext" aria-label="Bulan berikutnya">→</button></div>')+
+  '<div class="cal">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>'<div class="dh">'+d+'</div>').join('')+cells.join('')+'</div>'+
+  (S.calSel?'<div style="margin-top:20px"><h3>'+esc(fFull.format(new Date(S.calSel+'T12:00:00+07:00')))+'</h3>'+(sel&&sel.length?sel.map(x=>'<div class="sched"><div class="when">'+esc(fTime.format(new Date(x._t)).replace('.',':'))+'<small>'+(x.status==='terbit'?'terbit':x.status==='gagal'?'gagal':'terjadwal')+'</small></div><div><h3>'+esc(x.title)+'</h3><p class="txt" style="margin:4px 0 0;color:var(--mute)">'+esc(String((x.parts||[])[0]||'').slice(0,140))+'…</p></div><div></div></div>').join(''):'<p style="color:var(--mute)">Tidak ada utas di hari ini.</p>')+'</div>':'')};
+
+V.riset=()=>{const R=[...S.research].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  if(!R.length)return head('Riset hari ini')+empty('Belum ada riset','Agent riset jalan setiap pagi pukul 05:17 WIB dan menaruh hasilnya di sini.')+manualHtml();
+  const r=R.find(x=>x.date===S.resDate)||R[0];const items=r.items||[];
+  return head('Riset '+esc(fFull.format(new Date(r.date+'T12:00:00+07:00'))),esc(r.summary||'')+(r.generatedAt?' Dikumpulkan '+esc(when(r.generatedAt))+'.':''),R.length>1?'<select data-act="resDate" aria-label="Pilih tanggal riset">'+R.map(x=>'<option value="'+esc(x.date)+'"'+(x===r?' selected':'')+'>'+esc(x.date)+'</option>').join('')+'</select>':'')+
+  items.map((it,i)=>{const u=okUrl(it.url),skip=it.status==='dilewati';return '<div class="rank'+(skip?' skip':'')+'"><div class="no">'+(i+1)+'</div><div><div class="meta"><span class="pill chip">'+esc(it.pillar||'-')+'</span><span class="risk-'+esc(it.risk||'rendah')+'">Risiko '+esc(it.risk||'-')+'</span><span>'+(skip?'Dilewati':it.postId?'Sudah jadi draf':'Belum dibuat draf')+'</span></div><h3>'+esc(it.title)+'</h3><p style="margin:6px 0">'+esc(it.whyViral||'')+'</p>'+(it.angle?'<p style="margin:0 0 6px"><b>Sudut @jepetutor:</b> '+esc(it.angle)+'</p>':'')+(skip&&it.skipReason?'<p class="err" style="margin:0 0 6px">Alasan dilewati: '+esc(it.skipReason)+'</p>':'')+'<div class="acts" style="margin-top:6px">'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(it.source||'Sumber')+'</a>':esc(it.source||''))+'<span class="sp"></span>'+(!skip&&!it.postId&&S.sample?'<button class="btn s" data-act="resDraft" data-i="'+i+'" data-d="'+esc(r.date)+'">Buat draf dengan Claude</button>':'')+'</div></div></div>'}).join('')+manualHtml()};
+const manualHtml=()=>S.sample?'<div class="card" style="margin-top:24px"><h3>Punya topik sendiri?</h3><p style="margin:4px 0 10px;color:var(--mute);font-size:14px">Tempel ringkasan berita atau postingan viral yang kamu temukan (sertakan link sumbernya). Claude menulis utas orisinal dari situ, bukan menyalinnya.</p><textarea id="manualTopic" placeholder="Contoh: Lagi ramai artis X umumkan … (sumber: https://…)"></textarea><div class="acts"><span class="sp"></span><button class="btn p" data-act="manualDraft">Buat draf</button></div></div>':'';
+
+V.laporan=()=>{const P=by(['terbit']);
+  if(!P.length)return head('Laporan performa')+empty('Belum ada data','Laporan terisi otomatis setelah utas pertama terbit dan agent menarik angka views, like, dan balasan.');
+  const tot=k=>P.reduce((s,p)=>s+mt(p,k),0),V0=tot('views'),E=tot('likes')+tot('replies')+tot('reposts')+tot('shares');
+  const days=[];for(let d=13;d>=0;d--){const k=wibDate(new Date(Date.now()-d*864e5));days.push([k,P.filter(p=>p.publishedAt&&wibDate(new Date(p.publishedAt))===k).reduce((s,p)=>s+mt(p,'views'),0)])}
+  const mx=Math.max(1,...days.map(d=>d[1]));
+  const grp=f=>{const g={};P.forEach(p=>{const k=f(p);(g[k]=g[k]||{n:0,v:0,r:0});g[k].n++;g[k].v+=mt(p,'views');g[k].r+=mt(p,'replies')});return Object.entries(g).sort((a,b)=>b[1].v/b[1].n-a[1].v/a[1].n)};
+  const top=[...P].sort((a,b)=>mt(b,'views')-mt(a,'views')).slice(0,5);
+  const tbl=(title,rows)=>'<div><h3 style="margin-bottom:8px">'+title+'</h3><table><thead><tr><th>Kelompok</th><th class="r">Utas</th><th class="r">Rata views</th><th class="r">Rata balasan</th></tr></thead><tbody>'+rows.map(([k,g])=>'<tr><td>'+esc(k)+'</td><td class="r">'+g.n+'</td><td class="r">'+nf.format(Math.round(g.v/g.n))+'</td><td class="r">'+nf.format(Math.round(g.r/g.n))+'</td></tr>').join('')+'</tbody></table></div>';
+  const best=grp(p=>p.pillar||'Umum')[0];
+  return head('Laporan performa',best?'Pilar terkuat sejauh ini: <b>'+esc(best[0])+'</b> dengan rata-rata '+nf.format(Math.round(best[1].v/best[1].n))+' views per utas.':'')+
+  '<div class="kpis">'+[[P.length,'utas terbit'],[V0,'total views'],[Math.round(V0/P.length),'rata views/utas'],[tot('replies'),'total balasan'],[V0?((E/V0)*100).toFixed(1).replace('.',',')+'%':'-','engagement rate']].map(([v,l])=>'<div class="kpi"><b>'+(typeof v==='number'?nf.format(v):esc(v))+'</b><span>'+l+'</span></div>').join('')+'</div>'+
+  '<h3 style="margin-bottom:10px">Views per hari (14 hari, menurut tanggal terbit)</h3><div class="bars">'+days.map(([k,v])=>'<div class="bar"><span>'+esc(fWhen.format(new Date(k+'T12:00:00+07:00')))+'</span><div><div class="t" style="width:'+(v/mx*100).toFixed(1)+'%"></div></div><span class="v">'+nf.format(v)+'</span></div>').join('')+'</div>'+
+  '<h3 style="margin:24px 0 8px">5 utas teratas</h3><div class="scroll"><table class="stack"><thead><tr><th>Utas</th><th>Terbit</th><th class="r">Views</th><th class="r">Balasan</th><th class="r">Like</th></tr></thead><tbody>'+top.map(p=>'<tr><td>'+esc(p.title)+'</td><td>'+esc(when(p.publishedAt))+'</td><td class="r">'+nf.format(mt(p,'views'))+'</td><td class="r">'+nf.format(mt(p,'replies'))+'</td><td class="r">'+nf.format(mt(p,'likes'))+'</td></tr>').join('')+'</tbody></table></div>'+
+  '<div class="row2" style="margin-top:24px">'+tbl('Per pilar',grp(p=>p.pillar||'Umum'))+tbl('Per jam slot',grp(p=>p.publishedAt?fTime.format(new Date(p.publishedAt)).slice(0,2)+':00 WIB':'-'))+tbl('Per level kontroversi',grp(p=>'Level '+num(p.controversy)))+'</div>'+
+  (S.agent?.reportNote?'<div class="note" style="margin-top:22px"><b>Catatan agent:</b> '+esc(S.agent.reportNote)+'</div>':'')};
+
+V.setup=()=>{const c=cfg(),a=S.agent||{};const exp=a.threadsTokenExpiresAt?Math.ceil((new Date(a.threadsTokenExpiresAt)-Date.now())/864e5):null;
+  const st=(ok,label,extra)=>'<div class="card"><div class="meta"><span class="pill" style="background:var(--soft);color:'+(ok?'var(--ok)':'var(--warn)')+'">'+(ok?'Terhubung':'Belum terhubung')+'</span></div><h3>'+label+'</h3>'+extra+'</div>';
+  return head('Setup','Koneksi akun, jadwal slot, dan aturan gaya. Tersimpan di database dan dibaca agent setiap kali jalan.')+
+  '<div class="row2">'+st(a.threads?.connected,'Threads '+esc(a.threads?.username?'@'+a.threads.username:c.handle),a.threads?.connected?'<p style="font-size:14px;margin:6px 0 0">Token '+(exp!=null?(exp>0?'berlaku '+exp+' hari lagi'+(exp<=10?' <b class="err">perpanjang sekarang</b>':''):'<b class="err">sudah kedaluwarsa</b>'):'aktif')+'.</p>':'<ol class="steps"><li>Buat app di Meta for Developers, use case "Access the Threads API".</li><li>Tambahkan @jepetutor sebagai Threads Tester dan terima undangannya.</li><li>Generate token di User Token Generator.</li><li>Bilang ke Claude: <code>connect threads jepetutor</code> lalu tempel token di form aman.</li></ol>')+
+  st(a.facebook?.connected,'Facebook Page'+(a.facebook?.name?' '+esc(a.facebook.name):''),a.facebook?.connected?'<p style="font-size:14px;margin:6px 0 0">Page ID '+esc(c.fbPageId||a.facebook?.pageId||'-')+'.</p>':'<ol class="steps"><li>Pastikan jepetutor berupa <b>Page</b>, bukan profil pribadi.</li><li>Di Graph API Explorer ambil Page token dengan izin pages_manage_posts, pages_read_engagement, read_insights.</li><li>Perpanjang token di Access Token Tool.</li><li>Serahkan lewat form aman yang dibuka Claude.</li></ol>')+'</div>'+
+  '<div class="note" style="margin:16px 0 26px">Panduan lengkap langkah demi langkah ada di repo: <code>jepetutor-agent/SETUP-META.md</code>. Token tidak pernah ditempel di chat atau di halaman ini.</div>'+
+  '<div class="row2" style="margin-bottom:26px">'+[['Riset harian',a.lastResearchAt?'Terakhir '+when(a.lastResearchAt):'Belum pernah jalan','Setiap hari 05:17 WIB'],['Publisher',a.publisherActive?(a.lastPublishRunAt?'Terakhir '+when(a.lastPublishRunAt):'Aktif'):'Belum aktif','Slot '+c.slots.join(', ')+' WIB']].map(([t,v,s])=>'<div class="kpi"><span>'+esc(t)+'</span><b style="font-size:24px;margin:4px 0">'+esc(v)+'</b><span>'+esc(s)+'</span></div>').join('')+'</div>'+
+  '<form class="form" id="cfgForm"><h3>Aturan konten & jadwal</h3>'+
+  '<label>Akun<input name="handle" value="'+esc(c.handle)+'"></label>'+
+  '<label>Pilar niche <small>pisahkan dengan koma</small><input name="pillars" value="'+esc(c.pillars.join(', '))+'"></label>'+
+  '<label>Slot jam terbit (WIB) <small>format 07:30, pisahkan dengan koma. Jam mesin publisher ikut slot ini; kabari Claude kalau diubah.</small><input name="slots" value="'+esc(c.slots.join(', '))+'"></label>'+
+  '<label>Maksimal utas per hari<input name="maxPerDay" type="number" min="1" max="12" value="'+esc(c.maxPerDay)+'"></label>'+
+  '<label>Level kontroversi maksimal (1–5)<input name="maxControversy" type="number" min="1" max="5" value="'+esc(c.maxControversy)+'"></label>'+
+  '<label>Mode lanjutan default<select name="replyMode"><option value="langsung"'+(c.replyMode!=='tunda'?' selected':'')+'>Langsung (semua balasan sekaligus)</option><option value="tunda"'+(c.replyMode==='tunda'?' selected':'')+'>Tunda 1 slot (bikin penasaran)</option></select></label>'+
+  '<label>Gaya bahasa<textarea name="voice">'+esc(c.voice)+'</textarea></label>'+
+  '<label>Topik/nama yang dilarang <small>tambahan dari aturan bawaan playbook</small><textarea name="banned" placeholder="Contoh: jangan bahas artis X, jangan bahas politik">'+esc(c.banned)+'</textarea></label>'+
+  '<label>Facebook Page ID<input name="fbPageId" value="'+esc(c.fbPageId)+'" inputmode="numeric"></label>'+
+  '<div class="acts"><button class="btn p" type="submit">Simpan setup</button></div></form>'};
+
+function render(){
+  const nav=$('#nav');nav.innerHTML=TABS.map(t=>{const n=t.st?by(t.st).length:(t.id==='riset'?((S.research.find(r=>r.date===wibDate())||{}).items||[]).filter(i=>i.status!=='dilewati').length:0);return '<button type="button" data-tab="'+t.id+'"'+(S.tab===t.id?' aria-current="page"':'')+'>'+t.l+(n?'<span class="n">'+n+'</span>':'')+'</button>'}).join('');
+  const a=S.agent||{};$('#conn').innerHTML=[['Threads',a.threads?.connected],['Facebook',a.facebook?.connected]].map(([l,on])=>'<span class="pill"><span class="dot'+(on?' on':'')+'"></span>'+l+': '+(on?'terhubung':'belum terhubung')+'</span>').join('');
+  const m=$('#main');const y=scrollY;
+  let banner='';if(!S.db&&S.ready)banner='<div class="banner">Database tidak tersedia di tampilan ini, jadi data tidak bisa dimuat atau disimpan. Buka halaman ini saat sudah login di claude.ai.</div>';else if(S.slow&&!S.loaded)banner='<div class="banner">Data belum bisa dijangkau. Halaman akan terisi sendiri begitu koneksi pulih.</div>';
+  m.innerHTML=banner+(V[S.tab]||V.approve)();scrollTo(0,y);
+}
+
+function go(t){if(!TABS.some(x=>x.id===t))t='approve';S.tab=t;if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);render();scrollTo(0,0)}
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)});
+
+const RULES=()=>{const c=cfg();return `Kamu penulis utas Threads/Facebook untuk akun ${c.handle} (niche: ${c.pillars.join(', ')}). Bahasa Indonesia santai Threads, gaya: ${c.voice}.
+Struktur: parts[0] = postingan utama (hook tajam di baris pertama, dua kubu/ketegangan, ditutup open loop "…di reply 👇"); parts[1..] = 2-4 balasan lanjutan, tiap balasan ditutup mini-cliffhanger, balasan terakhir ditutup pertanyaan yang gampang dijawab (pilihan A/B/C atau minta cerita). SETIAP part MAKSIMAL 480 karakter.
+Kontroversi lewat opini dan pembingkaian, maksimal level ${c.maxControversy}/5. DILARANG: tuduhan (selingkuh, kriminal, penipuan) disajikan sebagai fakta tanpa sumber resmi; kutipan/angka/detail karangan; mengarang pengalaman pribadi pemilik akun; konten seksual; anak di bawah umur; bunuh diri/kesehatan mental seseorang; SARA; ajakan merundung atau menandai orang; "komen YA kalau setuju". ${c.banned?'Larangan tambahan: '+c.banned+'.':''}
+Orisinal: jangan menyalin kalimat sumber (tidak boleh 5+ kata sama), tulis sudut pandang sendiri.`};
+const cleanParts=v=>Array.isArray(v?.parts)?v.parts.map(x=>String(x).trim()).filter(Boolean).slice(0,6):null;
+
+async function aiRevise(id,btn){
+  const p=find(id);const note=($('[data-note="'+id+'"]')||{}).value||'';const cur=S.drafts[id]||p.parts;
+  if(!note.trim()){toast('Tulis dulu arahan revisinya.');return}
+  btn.disabled=true;btn.textContent='Claude sedang menulis ulang…';
+  try{const v=await S.sample.json(RULES()+`\n\nTUGAS: revisi utas berikut sesuai arahan pemilik akun. Pertahankan fakta, jangan menambah fakta baru.\nArahan: ${note}\nJudul: ${p.title}\nSumber: ${(p.source||{}).label||''}\nUtas sekarang (JSON): ${JSON.stringify(cur)}\n\nBalas HANYA JSON: {"parts":["..."],"changes":"ringkasan perubahan 1 kalimat"}`,{modelTier:'default'});
+    const parts=cleanParts(v);if(!parts)throw new Error('Jawaban Claude tidak berformat utas');
+    S.drafts[id]=parts;render();toast('Versi baru siap. '+(v.changes?String(v.changes).slice(0,140):'Cek lalu simpan.'));
+  }catch(e){if(e&&e.code==='not_granted'){S.sample=null;render()}toast('Revisi gagal: '+(e&&e.message||e))}
+  finally{btn.disabled=false;btn.textContent='Revisi dengan Claude'}
+}
+
+async function aiDraft(material,btn,meta){
+  if(!S.db)return toast('Database tidak tersedia.');
+  btn.disabled=true;const old=btn.textContent;btn.textContent='Claude sedang menulis…';
+  try{const c=cfg();const v=await S.sample.json(RULES()+`\n\nTUGAS: tulis satu utas orisinal dari bahan berikut. Hanya pakai fakta yang ada di bahan.\nBAHAN:\n${material}\n\nBalas HANYA JSON: {"title":"judul internal pendek","pillar":"salah satu dari ${c.pillars.join('/')}","controversy":1-5,"risk":"rendah|sedang|tinggi","whyViral":"1 kalimat","parts":["..."],"factNotes":["hal yang perlu dicek sebelum approve"]}`,{modelTier:'default'});
+    const parts=cleanParts(v);if(!parts)throw new Error('Jawaban Claude tidak berformat utas');
+    const id='p-'+wibDate().replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,7);const now=new Date().toISOString();
+    await S.db.doc('posts/'+id).set({id,createdAt:now,updatedAt:now,date:wibDate(),status:'draft',order:50,title:String(v.title||'Utas baru').slice(0,120),pillar:String(v.pillar||c.pillars[0]),controversy:Math.min(c.maxControversy,Math.max(1,num(v.controversy)||2)),risk:['rendah','sedang','tinggi'].includes(v.risk)?v.risk:'sedang',whyViral:String(v.whyViral||''),parts,factNotes:(Array.isArray(v.factNotes)?v.factNotes:[]).map(String).slice(0,6),source:meta.source||{label:'Topik manual'},platforms:c.platforms,replyMode:c.replyMode,version:1,history:[{at:now,by:'claude (halaman)',action:'draf dibuat'}]});
+    if(meta.after)await meta.after(id);
+    toast('Draf masuk ke antrean Approve.');go('approve');
+  }catch(e){if(e&&e.code==='not_granted'){S.sample=null;render()}toast('Gagal membuat draf: '+(e&&e.message||e))}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+
+const readParts=id=>[...document.querySelectorAll('[data-part="'+id+'"]')].map(t=>t.value.trim()).filter(Boolean);
+async function act(e){
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
+  const id=b.dataset.id,a=b.dataset.act,p=id&&find(id);
+  if(a==='approve'||a==='saveApprove'){
+    if(a==='saveApprove'){const parts=readParts(id);if(parts.some(x=>x.length>500))return toast('Ada bagian lebih dari 500 karakter.');if(!await up(id,{parts,revisionNote:'',version:num(p.version)+1},'revisi disimpan'))return;delete S.drafts[id]}
+    if(!(p.platforms||cfg().platforms).threads&&!(p.platforms||cfg().platforms).facebook)return toast('Pilih minimal satu platform.');
+    const slot=nextSlot(id);if(!slot)return toast('Slot 3 minggu ke depan penuh. Tambah slot di Setup.');
+    if(await up(id,{status:'terjadwal',scheduledAt:slot,approvedAt:new Date().toISOString(),error:null},'approve, dijadwalkan '+slot))toast('Dijadwalkan '+when(slot)+'. Ubah di tab Terjadwal.',()=>up(id,{status:'draft',scheduledAt:null},'approve diurungkan'));
+  }
+  else if(a==='approveAll'){b.disabled=true;let n=0;for(const q of by(['draft']).sort((x,y)=>(x.order??99)-(y.order??99))){const slot=nextSlot(q.id);if(!slot)break;if(await up(q.id,{status:'terjadwal',scheduledAt:slot,approvedAt:new Date().toISOString()},'approve massal, '+slot)){q.status='terjadwal';q.scheduledAt=slot;n++}}toast(n+' utas dijadwalkan.')}
+  else if(a==='toRev'){if(await up(id,{status:'revisi'},'dikirim ke revisi')){go('revisi');setTimeout(()=>{const t=$('[data-note="'+id+'"]');t&&t.focus()},60)}}
+  else if(a==='reject'){const prev=p.status;if(await up(id,{status:'ditolak'},'ditolak'))toast('Utas ditolak dan dipindah ke Arsip.',()=>up(id,{status:prev},'tolak diurungkan'))}
+  else if(a==='aiRev')aiRevise(id,b);
+  else if(a==='saveNote'){const n=$('[data-note="'+id+'"]').value.trim();if(!n)return toast('Tulis arahan dulu.');if(await up(id,{revisionNote:n,parts:readParts(id)},'arahan revisi disimpan'))toast('Arahan tersimpan. Agent merevisi di putaran berikutnya.')}
+  else if(a==='saveRev'){const parts=readParts(id);if(parts.some(x=>x.length>500))return toast('Ada bagian lebih dari 500 karakter.');if(await up(id,{parts,status:'draft',revisionNote:'',version:num(p.version)+1},'revisi disimpan')){delete S.drafts[id];delete S.notes[id];toast('Tersimpan, kembali ke antrean Approve.')}}
+  else if(a==='unsched'){if(await up(id,{status:'draft',scheduledAt:null},'jadwal dibatalkan'))toast('Jadwal dibatalkan, utas kembali ke antrean Approve.')}
+  else if(a==='retry'){const slot=new Date(p.scheduledAt)>Date.now()?p.scheduledAt:nextSlot(id);if(await up(id,{status:'terjadwal',scheduledAt:slot,error:null},'coba lagi'))toast('Dijadwalkan ulang '+when(slot)+'.')}
+  else if(a==='archive'){if(await up(id,{status:'arsip'},'diarsipkan'))toast('Diarsipkan.')}
+  else if(a==='restore'){if(await up(id,{status:'draft',scheduledAt:null,rejectReason:null},'dikembalikan'))toast('Kembali ke antrean Approve.')}
+  else if(a==='del'){if(S.confirmDel!==id){S.confirmDel=id;render();return}S.confirmDel=null;try{await S.db.doc('posts/'+id).delete();toast('Dihapus permanen.')}catch(err){toast('Gagal menghapus.')}}
+  else if(a==='calPrev'||a==='calNext'){const [y,m]=S.cal.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+(a==='calNext'?1:-1),1));S.cal=d.toISOString().slice(0,7);render()}
+  else if(a==='calDay'){S.calSel=b.dataset.d;render()}
+  else if(a==='resDraft'){const r=S.research.find(x=>x.date===b.dataset.d);const i=+b.dataset.i;const it=r.items[i];
+    aiDraft(`Judul: ${it.title}\nKenapa viral: ${it.whyViral||''}\nSudut yang disarankan: ${it.angle||''}\nPilar: ${it.pillar||''}\nSumber: ${it.source||''} ${it.url||''}`,b,{source:{label:it.source||it.title,url:okUrl(it.url)},after:async pid=>{const items=r.items.map((x,j)=>j===i?Object.assign({},x,{postId:pid}):x);await S.db.doc('research/'+r.date).update({items})}})}
+  else if(a==='manualDraft'){const t=$('#manualTopic').value.trim();if(t.length<30)return toast('Tulis bahan topiknya lebih lengkap (minimal 1-2 kalimat + sumber).');const u=(t.match(/https:\/\/\S+/)||[])[0];aiDraft(t,b,{source:{label:u?'Topik manual':'Topik manual (tanpa link)',url:u||null}})}
+}
+const mainEl=$('#main');
+mainEl.addEventListener('click',act);
+mainEl.addEventListener('change',async e=>{const t=e.target,id=t.dataset.id,p=id&&find(id);
+  if(t.dataset.act==='plat'){const pl=Object.assign({},cfg().platforms,p.platforms||{},{[t.dataset.k]:t.checked});await up(id,{platforms:pl},'platform diubah')}
+  else if(t.dataset.act==='mode')await up(id,{replyMode:t.value},'mode lanjutan: '+t.value);
+  else if(t.dataset.act==='resched'){const iso=isoFromLocal(t.value);if(!iso)return;if(new Date(iso)<Date.now())return toast('Waktu sudah lewat, pilih waktu ke depan.');if(await up(id,{scheduledAt:iso},'jadwal diubah ke '+iso))toast('Jadwal diubah ke '+when(iso)+'.')}
+  else if(t.dataset.act==='resDate'){S.resDate=t.value;render()}
+});
+mainEl.addEventListener('input',e=>{const t=e.target;if(t.dataset.note)S.notes[t.dataset.note]=t.value;if(t.dataset.part){const id=t.dataset.part;S.drafts[id]=readParts(id);const lab=t.previousElementSibling;const cc=lab&&lab.querySelector('.cc');if(cc){cc.textContent=t.value.length+'/500';cc.classList.toggle('over',t.value.length>500)}}});
+mainEl.addEventListener('submit',async e=>{if(e.target.id!=='cfgForm')return;e.preventDefault();if(!S.db)return toast('Database tidak tersedia.');
+  const f=new FormData(e.target),list=k=>String(f.get(k)||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const slots=list('slots').filter(s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s));if(!slots.length)return toast('Format slot salah. Contoh: 07:30, 19:30');
+  const data=Object.assign({},cfg(),{handle:String(f.get('handle')||DEF.handle).trim(),pillars:list('pillars').length?list('pillars'):DEF.pillars,slots,maxPerDay:Math.max(1,Math.min(12,num(f.get('maxPerDay'))||4)),maxControversy:Math.max(1,Math.min(5,num(f.get('maxControversy'))||4)),replyMode:f.get('replyMode')==='tunda'?'tunda':'langsung',voice:String(f.get('voice')||'').trim(),banned:String(f.get('banned')||'').trim(),fbPageId:String(f.get('fbPageId')||'').replace(/\D/g,''),updatedAt:new Date().toISOString()});
+  try{await S.db.doc('config/setup').set(data);toast('Setup tersimpan.')}catch(err){toast('Gagal menyimpan setup.')}});
+
+function soft(){const a=document.activeElement;if(a&&mainEl.contains(a)&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='datetime-local'){S.dirty=true;return}render()}
+mainEl.addEventListener('focusout',()=>{if(S.dirty)setTimeout(()=>{const a=document.activeElement;if(S.dirty&&!(a&&mainEl.contains(a)&&/^(TEXTAREA|INPUT)$/.test(a.tagName))){S.dirty=false;render()}},400)});
+const initial=location.hash.slice(1);S.tab=TABS.some(t=>t.id===initial)?initial:'approve';
+render();
+(async()=>{
+  const cl=window.claude;
+  if(!cl||!cl.use){S.ready=true;render();return}
+  const [db,sample]=await Promise.all([cl.use('db').catch(()=>null),cl.use('sample').catch(()=>null)]);
+  S.db=db;S.sample=sample;S.ready=true;
+  if(!db){render();return}
+  const timer=setTimeout(()=>{S.slow=true;render()},10000);
+  const done=()=>{clearTimeout(timer);S.loaded=true};
+  const err=e=>{done();toast('Koneksi data terputus: '+(e&&e.code||'error'))};
+  const unsubs=[
+    db.collection('posts').onSnapshot(s=>{S.posts=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(!s.metadata.fromCache)done();soft()},err),
+    db.collection('research').onSnapshot(s=>{S.research=s.docs.map(d=>Object.assign({date:d.id},d.data()));soft()},err),
+    db.doc('config/setup').onSnapshot(s=>{S.setup=s.exists?s.data():null;soft()},err),
+    db.doc('config/agent').onSnapshot(s=>{S.agent=s.exists?s.data():null;soft()},err)];
+  addEventListener('pagehide',()=>unsubs.forEach(u=>u()));
+  render();
+})();
+}
+</script>
+</body>
+</html>
