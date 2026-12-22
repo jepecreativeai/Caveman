@@ -3,6 +3,13 @@
 Dokumen ini aturan main untuk Claude saat riset, menulis, merevisi, dan menerbitkan konten @jepetutor.
 Agent riset harian dan agent publisher wajib membaca file ini setiap kali jalan.
 
+## 0. Aturan wajib: laporan ke user
+
+- Setelah membuat atau mengubah draf, balasan di chat cukup 1–2 baris: berapa draf masuk, untuk akun mana, dan di tab mana. Contoh: "2 draf masuk ke @jepe.14 → Approve."
+- JANGAN menyalin isi utas, ringkasan per reply, daftar sumber, atau penjelasan gaya penulisan ke chat. Semua itu sudah ada di Command Center (parts, source, factNotes).
+- Hanya sebut hal yang butuh keputusan user: draf bentrok/duplikat, fakta yang belum terverifikasi, atau error. Satu baris per hal.
+- Isi lengkap hanya ditulis di chat kalau user memintanya.
+
 ## 1. Akun, niche & pilar
 
 | Akun | id di database | Pilar |
