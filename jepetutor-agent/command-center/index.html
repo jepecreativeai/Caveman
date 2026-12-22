@@ -142,6 +142,7 @@ const wibLocal=iso=>{const d=new Date(iso);return isNaN(d)?'':new Date(d.getTime
 const isoFromLocal=v=>v?v+':00+07:00':null;
 const when=iso=>{const d=new Date(iso);return isNaN(d)?'-':fWhen.format(d)+' · '+fTime.format(d).replace('.',':')+' WIB'};
 const by=st=>S.posts.filter(p=>st.includes(p.status));
+const newest=(a,b)=>String(b.createdAt||b.date||'').localeCompare(String(a.createdAt||a.date||''))||(a.order??99)-(b.order??99);
 const find=id=>S.posts.find(p=>p.id===id);
 const mt=(p,k)=>num(p.metrics?.threads?.[k])+num(p.metrics?.facebook?.[k]);
 
@@ -180,7 +181,7 @@ const empty=(t,s)=>'<div class="empty"><b>'+esc(t)+'</b>'+esc(s)+'</div>';
 const head=(t,s,right)=>'<div class="head"><div><h2>'+t+'</h2>'+(s?'<p>'+s+'</p>':'')+'</div>'+(right||'')+'</div>';
 
 const V={};
-V.approve=()=>{const L=by(['draft']).sort((a,b)=>(a.order??99)-(b.order??99));
+V.approve=()=>{const L=by(['draft']).sort(newest);
   return head('Antrean approve',L.length?'Claude sudah menulis '+L.length+' utas. Approve menjadwalkannya ke slot kosong berikutnya; tidak ada yang terbit tanpa approve-mu.':'',L.length>1?'<button class="btn p" data-act="approveAll">Approve semua ('+L.length+')</button>':'')+
   (L.length?'<div class="list">'+L.map(p=>'<article class="card">'+metaRow(p)+'<h3>'+esc(p.title)+'</h3>'+threadHtml(p.parts)+srcHtml(p)+'<div class="acts">'+platHtml(p)+'<span class="sp"></span><button class="btn g" data-act="reject" data-id="'+esc(p.id)+'">Tolak</button><button class="btn" data-act="toRev" data-id="'+esc(p.id)+'">Revisi</button><button class="btn p" data-act="approve" data-id="'+esc(p.id)+'">Approve</button></div></article>').join('')+'</div>':empty('Antrean kosong','Draf baru masuk otomatis setiap pagi setelah riset harian. Kamu juga bisa membuat draf dari tab Riset Hari Ini.'))};
 
@@ -307,7 +308,7 @@ async function act(e){
     const slot=nextSlot(id);if(!slot)return toast('Slot 3 minggu ke depan penuh. Tambah slot di Setup.');
     if(await up(id,{status:'terjadwal',scheduledAt:slot,approvedAt:new Date().toISOString(),error:null},'approve, dijadwalkan '+slot))toast('Dijadwalkan '+when(slot)+'. Ubah di tab Terjadwal.',()=>up(id,{status:'draft',scheduledAt:null},'approve diurungkan'));
   }
-  else if(a==='approveAll'){b.disabled=true;let n=0;for(const q of by(['draft']).sort((x,y)=>(x.order??99)-(y.order??99))){const slot=nextSlot(q.id);if(!slot)break;if(await up(q.id,{status:'terjadwal',scheduledAt:slot,approvedAt:new Date().toISOString()},'approve massal, '+slot)){q.status='terjadwal';q.scheduledAt=slot;n++}}toast(n+' utas dijadwalkan.')}
+  else if(a==='approveAll'){b.disabled=true;let n=0;for(const q of by(['draft']).sort(newest)){const slot=nextSlot(q.id);if(!slot)break;if(await up(q.id,{status:'terjadwal',scheduledAt:slot,approvedAt:new Date().toISOString()},'approve massal, '+slot)){q.status='terjadwal';q.scheduledAt=slot;n++}}toast(n+' utas dijadwalkan.')}
   else if(a==='toRev'){if(await up(id,{status:'revisi'},'dikirim ke revisi')){go('revisi');setTimeout(()=>{const t=$('[data-note="'+id+'"]');t&&t.focus()},60)}}
   else if(a==='reject'){const prev=p.status;if(await up(id,{status:'ditolak'},'ditolak'))toast('Utas ditolak dan dipindah ke Arsip.',()=>up(id,{status:prev},'tolak diurungkan'))}
   else if(a==='aiRev')aiRevise(id,b);
